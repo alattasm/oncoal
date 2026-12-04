@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-import sys, subprocess, numpy as np
+import sys, os, subprocess, numpy as np
 SRC, AD, OUT = sys.argv[1:4]
+AR = os.environ.get('YLANG') == 'ar'
 SR = 44100; DUR = 43.4; N = int(DUR * SR)
 def load(path, af=None, ss=None, t=None):
     cmd = ['ffmpeg','-v','error']
@@ -29,18 +30,23 @@ for out_t, s0, dur, rate in [(0.0,10.15,1.2,1),(8.0,0.0,5.4,1),(13.4,5.4,4.2,2.0
 o = norm(o, -24)
 
 v = np.zeros((N,2), np.float32)
-for n,t in [('w1',1.25),('w2',8.15),('w3',13.4),('w4',16.0),('w5',17.75),('w6',20.25),('w8',24.75),
-            ('w9',26.6),('w10',30.2),('w11',34.4),('w12',37.85)]:
-    put(v, norm(load(f'{AD}/{n}.mp3'), -16), t)
+SPEED = {'w2': 1.1, 'w10': 1.12, 'w8': 1.15} if AR else {}
+TIMES = [('w1',1.25),('w2',8.15),('w3',13.4),('w4',16.0),('w5',17.75),('w6',20.25),('w8',24.75),
+            ('w9',26.6),('w10',30.1 if AR else 30.2),('w11',34.4),('w12',37.85)]
+for n,t in TIMES:
+    af = f'atempo={SPEED[n]}' if n in SPEED else None
+    put(v, norm(load(f'{AD}/{n}.mp3', af), -16), t)
 nooo = load(f'{AD}/w7.mp3', 'asetrate=44100*0.62,aresample=44100,atempo=0.7')   # deep slow-mo NOOO
 put(v, norm(nooo, -15), 21.85)
 
 fx = np.zeros((N,2), np.float32)
-A1 = 'audio'  # episode-1 sfx folder (boing, thud, scratch, ...)
+A1 = 'audio'; A2 = 'a2'
+AR = os.environ.get('YLANG') == 'ar'  # episode-1 sfx folder (boing, thud, scratch, ...)
 import os
 def sf(n):
-    p = f'{AD}/{n}.mp3'
-    return p if os.path.exists(p) else f'{A1}/{n}.mp3'
+    for d_ in (AD, A2, A1):
+        if os.path.exists(f'{d_}/{n}.mp3'): return f'{d_}/{n}.mp3'
+AWD = 36.1 if AR else 35.65
 SFX = [('suspense',0.0,-27),('boom',1.2,-17),('scratch',1.18,-19),('rewind',2.0,-20),('whoosh',2.55,-21),
        ('ding',4.75,-21),('ding',5.3,-22),('ding',5.85,-21),
        ('whoosh',7.95,-22),('type',8.1,-25),('type',9.8,-27),('whoosh',13.35,-21),('ff',13.4,-20),
@@ -49,17 +55,17 @@ SFX = [('suspense',0.0,-27),('boom',1.2,-17),('scratch',1.18,-19),('rewind',2.0,
        ('penglaugh',23.0,-20),('laugh',23.2,-22),
        ('boing',24.75,-18),('boing',25.35,-18),('boing',25.95,-18),('laugh',26.0,-23),
        ('cheer',28.1,-22),('drum',27.6,-22),('whoosh',30.0,-21),
-       ('ding',35.6,-19),('tada',35.7,-18),('cheer',35.8,-19),('whoosh',37.75,-22),('penguin',40.6,-23)]
+       ('ding',AWD-0.05,-19),('tada',AWD+0.05,-18),('cheer',AWD+0.15,-19),('whoosh',37.75,-22),('penguin',40.6,-23)]
 for n,t,db in SFX:
     put(fx, norm(load(sf(n)), db), t)
 
 m = np.zeros((N,2), np.float32)
-th = load(f'{AD}/theme.mp3')
+th = load(sf('theme'))
 intro = th[:int(5.45*SR)].copy(); intro[-int(0.25*SR):] *= np.linspace(1,0,int(0.25*SR))[:,None]
 put(m, norm(intro,-17), 2.6)
 outro = th[int(5.2*SR):].copy(); outro[:int(0.1*SR)] *= np.linspace(0,1,int(0.1*SR))[:,None]
 put(m, norm(outro,-17)*1.0, 37.8)
-act = norm(load(f'{AD}/action.mp3'), -21)
+act = norm(load(sf('action')), -21)
 a1 = act[:int(11.4*SR)].copy(); a1[-int(0.08*SR):] *= np.linspace(1,0,int(0.08*SR))[:,None]   # stops at record scratch
 am = np.zeros((N,2), np.float32); put(am, a1, 8.0)
 a2 = act[int(11.4*SR):].copy(); a2[:int(0.3*SR)] *= np.linspace(0,1,int(0.3*SR))[:,None]

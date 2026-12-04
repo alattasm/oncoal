@@ -39,6 +39,19 @@ CAPS = [
     (26.6, 28.1, "BUT WAIT... HE'S {g:GETTING UP}!"), (28.1, 29.9, 'WHAT A {y:CHAMPION}!'),
     (34.4, 35.7, 'BUT IN {p:CUTENESS}...'), (35.7, 37.8, 'BABY YUSUF {y:WINS}!'),
 ]
+AWARD = 36.1 if AR else 35.65
+if AR:
+    CAPS = [
+        (8.15, 9.6, '{g:العميل يوسف}.'), (9.6, 10.7, 'العمر: {p:صغنون}'),
+        (10.7, 13.3, 'المهمة: {c:يهزم} {y:شتاء كندا}!'),
+        (13.4, 14.6, '{y:يمشي}!'), (14.6, 15.95, '{p:يتمخطر}! شوفوا الستايل'),
+        (16.0, 17.7, 'شوي شوي... {c:على مهلك}'),
+        (17.75, 19.4, 'يا جماعة... عندنا {r:مشكلة}!'),
+        (20.25, 21.6, 'نعيدها {y:مرة ثانية}!'),
+        (24.75, 26.5, '{y:مرة}! {p:مرتين}! {c:ثلاث مرات}!'),
+        (26.6, 28.1, 'لحظة لحظة... {g:قام}!'), (28.1, 29.9, 'يا سلام عليك يا {y:بطل}!'),
+        (34.4, 35.6, 'بس في {p:الكيوتنس}...'), (35.6, 37.8, 'يوسف هو {y:الفايز}!'),
+    ]
 LYRICS = [(2.6, 4.05, 'BABY {y:YUSUF}!'), (4.05, 5.5, 'BABY {p:YUSUF}!'), (5.5, 8.0, 'LITTLE BOY, {c:BIG ADVENTURES}!')]
 CAP_Y = 1440
 
@@ -57,19 +70,20 @@ def agent_card(t):
     w, h = 900, 470
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([0, 20, w - 1, h - 1], radius=36, fill=(18, 26, 64, 238), outline=CYAN, width=7)
-    tg = text_img([('AGENT PROFILE', NAVY)], 36, stroke=0, shadow=False)
-    d.rounded_rectangle([40, 0, 40 + tg.width + 40, tg.height + 8], radius=22, fill=CYAN)
-    im.alpha_composite(tg, (60, 2))
-    nm = text_img([('BABY YUSUF', YEL)], 66, stroke=0, shadow=False)
-    im.alpha_composite(nm, (45, 66))
-    ag = text_img([('AGE: TINY  •  HOME: CANADA', WHITE)], 32, stroke=0, shadow=False, fnt=FONT_B)
-    im.alpha_composite(ag, (48, 150))
-    stats = [('CUTENESS', 1.0, PINK, '100'), ('BRAVERY', 1.0, CYAN, '100'), ('SNOW SKILLS', 0.04, ORANGE, '3')]
+    tg = text_img([(T('AGENT PROFILE'), NAVY)], 36, stroke=0, shadow=False)
+    tx0 = (w - 80 - tg.width) if AR else 40
+    d.rounded_rectangle([tx0, 0, tx0 + tg.width + 40, tg.height + 8], radius=22, fill=CYAN)
+    im.alpha_composite(tg, (tx0 + 20, 2))
+    nm = text_img([(T('BABY YUSUF'), YEL)], 66, stroke=0, shadow=False)
+    im.alpha_composite(nm, ((w - 45 - nm.width) if AR else 45, 66))
+    ag = text_img([(T('AGE: TINY  •  HOME: CANADA'), WHITE)], 32, stroke=0, shadow=False, fnt=FONT_B)
+    im.alpha_composite(ag, ((w - 48 - ag.width) if AR else 48, 150))
+    stats = [(T('CUTENESS'), 1.0, PINK, '100'), (T('BRAVERY'), 1.0, CYAN, '100'), (T('SNOW SKILLS'), 0.04, ORANGE, '3')]
     for i, (lab, v, col, num) in enumerate(stats):
         y = 220 + i * 78
         lt = text_img([(lab, WHITE)], 34, stroke=0, shadow=False)
-        im.alpha_composite(lt, (48, y))
-        x0, x1 = 360, 760
+        im.alpha_composite(lt, ((w - 48 - lt.width) if AR else 48, y))
+        x0, x1 = (140, 540) if AR else (360, 760)
         d.rounded_rectangle([x0, y + 6, x1, y + 44], radius=19, fill=(50, 62, 110))
         fill = v * ease_out(clamp((t - 0.35 - i * 0.55) / 0.5))
         if fill > 0.01:
@@ -77,7 +91,7 @@ def agent_card(t):
         if t > 0.35 + i * 0.55 + 0.4:
             blink = not (i == 2 and int(t * 4) % 2)
             nt = text_img([(num, col if blink else WHITE)], 40, stroke=0, shadow=False)
-            im.alpha_composite(nt, (785, y - 2))
+            im.alpha_composite(nt, (40 if AR else 785, y - 2))
     return im
 
 def thermometer(t):
@@ -98,18 +112,20 @@ def hud(canvas, t):
     for (x, y, sx, sy) in [(m, 290, 1, 1), (W - m, 290, -1, 1), (m, H - 380, 1, -1), (W - m, H - 380, -1, -1)]:
         d.line([x, y, x + sx * L, y], fill=c, width=7); d.line([x, y, x, y + sy * L], fill=c, width=7)
     lines = ['> MISSION: CONQUER WINTER', '> AGENT:   BABY YUSUF', '> TEMP:    -25°C  BRRR!', '> STATUS:  SUPER BRAVE']
-    f = font(38, MONO); budget = int(u * 28)
+    if AR: lines = ['- المهمة: هزيمة الشتاء', '- العميل: بيبي يوسف', '- الحرارة: 25 تحت الصفر!', '- الحالة: شجاع جداً']
+    f = font(32, KUFI) if AR else font(38, MONO); budget = int(u * 28)
     box = Image.new('RGBA', (700, 250), (0, 0, 0, 0)); bd = ImageDraw.Draw(box)
     bd.rounded_rectangle([0, 0, 699, 249], radius=18, fill=(0, 20, 10, 170), outline=HUDG + (200,), width=3)
     for i, ln in enumerate(lines):
         shown = ln[:max(0, budget)]; budget -= len(ln) + 4
         if shown:
             cur = '█' if (budget < 0 and int(t * 3) % 2 == 0) else ''
-            bd.text((22, 18 + i * 56), shown + cur, font=f, fill=HUDG + (255,))
+            if AR: bd.text((678, 12 + i * 58), shown, font=f, fill=HUDG + (255,), anchor='ra', direction='rtl')
+            else: bd.text((22, 18 + i * 56), shown + cur, font=f, fill=HUDG + (255,))
     canvas.alpha_composite(box, (70, 330))
     if int(t * 2) % 2 == 0:
         d.ellipse([W - 250, 322, W - 222, 350], fill=(255, 40, 40, 255))
-    d.text((W - 210, 315), 'LIVE', font=font(40, MONO), fill=(255, 255, 255, 255))
+    d.text((W - 210, 315 - (8 if AR else 0)), T('LIVE'), font=font(34, KUFI) if AR else font(40, MONO), fill=(255, 255, 255, 255))
     th = thermometer(t)
     jit = 4 * math.sin(t * 60)
     paste_scaled(canvas, th, W - 160 + jit, 760, 0.85 * pop_scale(u - 0.6), 0)
@@ -128,12 +144,12 @@ def big_wobble(text, t, col=YEL, size=150):
     return im
 
 def medal(t):
-    w = 760; im = Image.new('RGBA', (w, 640), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    w = 760; im = Image.new('RGBA', (w, 720), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     cx = w // 2
     d.polygon([(cx - 120, 0), (cx - 30, 0), (cx + 40, 220), (cx - 50, 220)], fill=RED)
     d.polygon([(cx + 120, 0), (cx + 30, 0), (cx - 40, 220), (cx + 50, 220)], fill=(40, 90, 230))
     # rotating rays
-    rays = Image.new('RGBA', (w, 640), (0, 0, 0, 0)); rd = ImageDraw.Draw(rays)
+    rays = Image.new('RGBA', (w, 720), (0, 0, 0, 0)); rd = ImageDraw.Draw(rays)
     for i in range(16):
         a = i * math.pi / 8 + t * 0.8
         rd.polygon([(cx, 330), (cx + 380 * math.cos(a - 0.09), 330 + 380 * math.sin(a - 0.09)),
@@ -147,8 +163,8 @@ def medal(t):
         r = 80 if i % 2 == 0 else 34; a = -math.pi / 2 + i * math.pi / 5
         pts.append((cx + r * math.cos(a), 330 + r * math.sin(a)))
     d.polygon(pts, fill=(255, 245, 200), outline=(200, 130, 0))
-    t1 = text_img([('CUTENESS', PINK)], 74); t2 = text_img([('CHAMPION!', YEL)], 86)
-    im.alpha_composite(t1, (cx - t1.width // 2, 470)); im.alpha_composite(t2, (cx - t2.width // 2, 540))
+    t1 = text_img([(TR_CUTE if AR else 'CUTENESS', PINK)], 74); t2 = text_img([(T('CHAMPION!'), YEL)], 86)
+    im.alpha_composite(t1, (cx - t1.width // 2, 470)); im.alpha_composite(t2, (cx - t2.width // 2, 545 if not AR else 555))
     return im
 
 CONF_RNG = random.Random(3)
@@ -168,7 +184,7 @@ def confetti(canvas, u):
 def subscribe_btn(u):
     im = Image.new('RGBA', (640, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([0, 10, 639, 140], radius=65, fill=RED, outline=WHITE, width=6)
-    tx = text_img([('SUBSCRIBE', WHITE)], 64, stroke=0, shadow=False)
+    tx = text_img([(T('SUBSCRIBE'), WHITE)], 64, stroke=0, shadow=False)
     im.alpha_composite(tx, (120, 75 - tx.height // 2 - 6))
     # bell
     rot = 22 * math.sin(u * 14) * math.exp(-max(0, u - 0.3) * 1.5)
@@ -244,7 +260,7 @@ def render(t):
 
     # ---- teaser
     if 1.2 <= t < 2.0:
-        paste_scaled(cv, fit_lines('WAIT FOR IT...', 120, 900), W / 2, 560, pop_scale(t - 1.2, 0.25), -4)
+        paste_scaled(cv, fit_lines(T('WAIT FOR IT...'), 120, 900), W / 2, 560, pop_scale(t - 1.2, 0.25), -4)
     if 2.0 <= t < 2.6:
         paste_scaled(cv, REW, W / 2, 470, 1.0, 0, 1.0 if int(t * 8) % 2 == 0 else 0.6)
 
@@ -276,13 +292,13 @@ def render(t):
         y = 1590 - hop + (1 - leave) * 420
         cv.alpha_composite(pg, (int(x - pg.width / 2), int(y - pg.height / 2)))
         if 13.9 <= t < 15.6:
-            paste_scaled(cv, bubble('DANCE MOVES!'), 760, 1300 - hop * 0.3, pop_scale(t - 13.9), 3)
+            paste_scaled(cv, bubble(T('DANCE MOVES!')), 760, 1300 - hop * 0.3, pop_scale(t - 13.9), 3)
 
     # ---- fall
     if 17.95 <= t < 18.8:
         paste_scaled(cv, starburst('BOING!', 160, CYAN), 820, 600, pop_scale(t - 17.95, 0.2), 10)
     if 19.4 <= t < 20.2:
-        paste_scaled(cv, starburst('UH-OH!'), W / 2, 560, pop_scale(t - 19.4, 0.22), -6)
+        paste_scaled(cv, starburst(T('UH-OH!')), W / 2, 560, pop_scale(t - 19.4, 0.22), -6)
 
     # ---- replay
     if kind == 'replay':
@@ -290,7 +306,7 @@ def render(t):
         paste_scaled(cv, replay_badge(t), W / 2, 430, pop_scale(u), -2)
         if 21.85 <= t < 23.2:
             w_ = 1 + 0.06 * math.sin((t - 21.85) * 30)
-            paste_scaled(cv, big_wobble('NOOOOO!', t, RED, 150), W / 2, 760, pop_scale(t - 21.85, 0.25) * w_, 4 * math.sin(t * 20))
+            paste_scaled(cv, big_wobble(T('NOOOOO!'), t, RED, 150), W / 2, 760, pop_scale(t - 21.85, 0.25) * w_, 4 * math.sin(t * 20))
         if 22.65 <= t < 23.5:
             paste_scaled(cv, starburst('POOF!', 170, WHITE), 780, 1050, pop_scale(t - 22.65, 0.2), -8)
         if 22.9 <= t < 24.7:   # laughing penguin
@@ -298,18 +314,18 @@ def render(t):
             pg = draw_penguin(u2 * 3, wave=True).rotate(10 * math.sin(u2 * 25), Image.BICUBIC, expand=True)
             k = ease_out_back(clamp(u2 / 0.35))
             cv.alpha_composite(pg, (int(W + 150 - (W + 150 - 870) * k - pg.width / 2), int(1600 - pg.height / 2 - abs(math.sin(u2 * 18)) * 18)))
-            paste_scaled(cv, bubble('HA HA HA!'), 770, 1320, pop_scale(u2 - 0.15), 4)
+            paste_scaled(cv, bubble(T('HA HA HA!')), 770, 1320, pop_scale(u2 - 0.15), 4)
 
     # ---- triple replay
     if kind == 'triple':
         k = min(2, int(u / 0.6)); v = (u - k * 0.6)
-        badge = text_img([(f'REPLAY x{k + 1}', WHITE)], 70, stroke=8)
+        badge = text_img([(T(f'REPLAY x{k + 1}'), WHITE)], 70, stroke=8)
         paste_scaled(cv, badge, W / 2, 420, pop_scale(v, 0.15), [-6, 5, -3][k])
         if 0.1 < v < 0.55:
             paste_scaled(cv, starburst('BOING!', 150, [CYAN, PINK, YEL][k]), [780, 300, 760][k], [700, 760, 640][k], pop_scale(v - 0.1, 0.15), [10, -8, 6][k])
 
     if 26.5 <= t < 30.0 and t > 28.1:
-        paste_scaled(cv, text_img([('CHAMPION', YEL)], 96, stroke=10), W / 2, 520, pop_scale(t - 28.1), -4)
+        paste_scaled(cv, text_img([(T('CHAMPION'), YEL)], 96, stroke=10), W / 2, 520, pop_scale(t - 28.1), -4)
 
     # ---- scoreboard & award
     if kind == 'score':
@@ -317,29 +333,29 @@ def render(t):
             drop = ease_out_back(clamp(u / 0.5))
             a = 1.0 if u < 4.15 else clamp((4.4 - u) / 0.25)
             paste_scaled(cv, SCORE, W / 2, -250 + (540 + 250) * drop, 1.0, 0, a)
-        if t >= 35.65:
+        if t >= AWARD:
             md = medal(t)
-            paste_scaled(cv, md, W / 2, 560, 0.66 * pop_scale(t - 35.65, 0.35), 0)
-            confetti(cv, t - 35.65)
+            paste_scaled(cv, md, W / 2, 560, 0.66 * pop_scale(t - AWARD, 0.35), 0)
+            confetti(cv, t - AWARD)
     if 36.7 <= t < 37.8:
         md = medal(t); paste_scaled(cv, md, W / 2, 560, 0.66, 0, clamp((37.8 - t) / 0.3))
-        confetti(cv, t - 35.65)
+        confetti(cv, t - AWARD)
 
     # ---- end card
     if kind == 'end':
         u4 = u
-        paste_scaled(cv, text_img(parse("HE'LL BE {y:BACK}!"), 120), W / 2, 420, pop_scale(u4 - 0.05, 0.35), -3)
+        paste_scaled(cv, text_img(parse(T("HE'LL BE {y:BACK}!")), 120), W / 2, 420, pop_scale(u4 - 0.05, 0.35), -3)
         if u4 > 0.9:
             x = -TBC.width / 2 + (TBC.width / 2 + 40) * ease_out(clamp((u4 - 0.9) / 0.4))
             cv.alpha_composite(TBC, (int(x), 1120))
         if u4 > 1.5:
-            tg = text_img(parse('Little Boy, {y:Big Adventures!}'), 60, fnt=FONT_B)
+            tg = text_img(parse(T('Little Boy, {y:Big Adventures!}')), 60, fnt=FONT_B)
             paste_scaled(cv, tg, W / 2, 1320, pop_scale(u4 - 1.5), 0)
         if u4 > 2.1:
             pulse = 1 + 0.04 * math.sin(u4 * 7)
             paste_scaled(cv, subscribe_btn(u4 - 2.1), W / 2, 1470, pop_scale(u4 - 2.1) * pulse, 0)
         if u4 > 2.6:
-            paste_scaled(cv, text_img([('EPISODE 2 COMING SOON', WHITE)], 44), W / 2, 1600, pop_scale(u4 - 2.6), 0)
+            paste_scaled(cv, text_img([(T('EPISODE 2 COMING SOON'), WHITE)], 44), W / 2, 1600, pop_scale(u4 - 2.6), 0)
         confetti(cv, u4 - 0.2)
 
     # ---- captions

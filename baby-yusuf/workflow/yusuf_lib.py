@@ -26,6 +26,22 @@ def font(sz, f=FONT):
 NAVY = (20, 30, 70)
 YEL = (255, 214, 10); CYAN = (60, 220, 255); PINK = (255, 90, 160)
 RED = (230, 30, 45); WHITE = (255, 255, 255); ORANGE = (255, 150, 30); GREEN = (90, 230, 120)
+AR = os.environ.get('YLANG') == 'ar'
+KUFI = '/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf'
+TR = {
+ 'EPISODE 1': 'الحلقة 1', 'INSTANT REPLAY': 'إعادة فورية', 'SLOW-MO  0.5x': 'حركة بطيئة 0.5',
+ 'FINAL SCORE': 'النتيجة النهائية', 'CANADIAN WINTER': 'شتاء كندا', 'BABY YUSUF': 'بيبي يوسف',
+ 'TO BE CONTINUED...': 'يتبع...', 'REWIND': 'ترجيع', 'WAIT FOR IT...': 'انتظروا...',
+ 'AGENT PROFILE': 'ملف العميل', 'AGE: TINY  •  HOME: CANADA': 'العمر: صغنون  -  البلد: كندا',
+ 'CUTENESS': 'الكيوتنس', 'BRAVERY': 'الشجاعة', 'SNOW SKILLS': 'مهارات الثلج', 'LIVE': 'مباشر',
+ 'DANCE MOVES!': 'رقصة الثلج!', 'HA HA HA!': 'هههههه!', 'NOOOOO!': 'لاااااا!', 'UH-OH!': 'أوه لا!',
+ 'CHAMPION': 'بطل!', 'CHAMPION!': 'الكيوتنس!', 'SUBSCRIBE': 'اشترك', 'EPISODE 2 COMING SOON': 'الحلقة 2 قريباً',
+ "HE'LL BE {y:BACK}!": 'بيرجع {y:لكم}!', 'Little Boy, {y:Big Adventures!}': 'ولد صغير... {y:ومغامرات كبيرة!}',
+ 'REPLAY x1': 'إعادة 1', 'REPLAY x2': 'إعادة 2', 'REPLAY x3': 'إعادة 3',
+}
+TR_CUTE = 'بطل'
+def T(s_): return TR.get(s_, s_) if AR else s_
+def is_ar(s_): return any('\u0600' <= ch <= '\u06ff' for ch in s_)
 
 # ---------------------------------------------------------------- source frames
 def load_frames():
@@ -77,10 +93,14 @@ def text_img(parts, size, stroke=None, fnt=FONT, shadow=True):
     """parts: list of (text, color). Returns RGBA image of one line."""
     key = (tuple(parts), size, stroke, fnt, shadow)
     if key in _tc: return _tc[key]
+    if any(is_ar(t_) for t_, _ in parts):
+        fnt = KUFI; size = int(size * 0.8); parts = list(reversed(parts)); _dir = 'rtl'
+    else: _dir = None
+    if key in _tc: return _tc[key]
     f = font(size, fnt)
     sw = stroke if stroke is not None else max(4, size // 9)
     widths = [f.getbbox(t)[2] - f.getbbox(t)[0] if t.strip() else f.getlength(t) for t, _ in parts]
-    widths = [f.getlength(t) for t, _ in parts]
+    widths = [f.getlength(t, direction=_dir) for t, _ in parts]
     tw = int(sum(widths)) + sw * 2 + 16
     asc, desc = f.getmetrics()
     th = asc + desc + sw * 2 + 16
@@ -89,12 +109,12 @@ def text_img(parts, size, stroke=None, fnt=FONT, shadow=True):
         sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(sh)
         x = sw + 8
         for (t, c), w_ in zip(parts, widths):
-            d.text((x + 5, sw + 8 + 7), t, font=f, fill=(0, 0, 0, 140), stroke_width=sw, stroke_fill=(0, 0, 0, 140))
+            d.text((x + 5, sw + 8 + 7), t, font=f, direction=_dir, fill=(0, 0, 0, 140), stroke_width=sw, stroke_fill=(0, 0, 0, 140))
             x += w_
         im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(4)))
     d = ImageDraw.Draw(im); x = sw + 8
     for (t, c), w_ in zip(parts, widths):
-        d.text((x, sw + 8), t, font=f, fill=c, stroke_width=sw, stroke_fill=NAVY)
+        d.text((x, sw + 8), t, font=f, direction=_dir, fill=c, stroke_width=sw, stroke_fill=NAVY)
         x += w_
     _tc[key] = im
     return im
@@ -202,14 +222,14 @@ def draw_snow(canvas, t, intensity=1.0):
 def brand_bar():
     im = Image.new('RGBA', (W, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([150, 22, W - 150, 112], radius=45, fill=(20, 30, 70, 225), outline=(255, 255, 255, 230), width=4)
-    t = text_img([('BABY YUSUF ', WHITE), ('ADVENTURES', YEL)], 44, stroke=0, shadow=False)
+    t = text_img(([('مغامرات ', WHITE), ('بيبي يوسف', YEL)] if AR else [('BABY YUSUF ', WHITE), ('ADVENTURES', YEL)]), 44, stroke=0, shadow=False)
     im.alpha_composite(t, ((W - t.width) // 2, 67 - t.height // 2 - 4))
     # tiny snowflake marks
     for cx in (195, W - 195):
         for a in range(3):
             ang = a * math.pi / 3
             d.line([cx - 16 * math.cos(ang), 67 - 16 * math.sin(ang), cx + 16 * math.cos(ang), 67 + 16 * math.sin(ang)], fill=CYAN, width=5)
-    ep = text_img([('EPISODE 1', NAVY)], 30, stroke=0, shadow=False)
+    ep = text_img([(T('EPISODE 1'), NAVY)], 30, stroke=0, shadow=False)
     pill = Image.new('RGBA', (ep.width + 30, ep.height + 6), (0, 0, 0, 0))
     ImageDraw.Draw(pill).rounded_rectangle([0, 0, pill.width - 1, pill.height - 1], radius=22, fill=YEL)
     pill.alpha_composite(ep, (15, 0))
@@ -234,9 +254,9 @@ def replay_badge(t):
     im = Image.new('RGBA', (560, 160), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([0, 0, 559, 100], radius=26, fill=(220, 25, 40, 240), outline=WHITE, width=5)
     if int(t * 2.5) % 2 == 0: d.ellipse([28, 34, 60, 66], fill=WHITE)
-    tx = text_img([('INSTANT REPLAY', WHITE)], 52, stroke=0, shadow=False)
+    tx = text_img([(T('INSTANT REPLAY'), WHITE)], 52, stroke=0, shadow=False)
     im.alpha_composite(tx, (80, 50 - tx.height // 2 - 4))
-    sm = text_img([('SLOW-MO  0.5x', NAVY)], 30, stroke=0, shadow=False)
+    sm = text_img([(T('SLOW-MO  0.5x'), NAVY)], 30, stroke=0, shadow=False)
     pw = sm.width + 30
     d.rounded_rectangle([(560 - pw) // 2, 108, (560 + pw) // 2, 108 + sm.height + 4], radius=20, fill=YEL)
     im.alpha_composite(sm, ((560 - sm.width) // 2, 108))
@@ -252,24 +272,25 @@ def scoreboard():
     im = Image.new('RGBA', (w, h + 20), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([6, 14, w - 6, h + 14], radius=38, fill=(0, 0, 0, 90))
     d.rounded_rectangle([0, 0, w - 8, h], radius=38, fill=(18, 26, 64, 245), outline=YEL, width=8)
-    hd = text_img([('FINAL SCORE', NAVY)], 36, stroke=0, shadow=False)
+    hd = text_img([(T('FINAL SCORE'), NAVY)], 36, stroke=0, shadow=False)
     pw = hd.width + 50
     d.rounded_rectangle([(w - pw) // 2, -2, (w + pw) // 2, hd.height + 6], radius=24, fill=YEL)
     im.alpha_composite(hd, ((w - hd.width) // 2, 0))
-    rows = [('CANADIAN WINTER', '1', CYAN), ('BABY YUSUF', '0', PINK)]
+    rows = [(T('CANADIAN WINTER'), '1', CYAN), (T('BABY YUSUF'), '0', PINK)]
     for i, (name, sc, col) in enumerate(rows):
         y = 85 + i * 115
         d.rounded_rectangle([30, y, w - 40, y + 95], radius=22, fill=(40, 55, 110))
         nm = text_img([(name, WHITE)], 56, stroke=0, shadow=False)
-        im.alpha_composite(nm, (60, y + 47 - nm.height // 2 - 4))
-        d.rounded_rectangle([w - 170, y + 8, w - 52, y + 87], radius=18, fill=col)
+        im.alpha_composite(nm, ((w - 60 - nm.width) if AR else 60, y + 47 - nm.height // 2 - 4))
+        bx = 52 if AR else w - 170
+        d.rounded_rectangle([bx, y + 8, bx + 118, y + 87], radius=18, fill=col)
         s = text_img([(sc, NAVY)], 70, stroke=0, shadow=False)
-        im.alpha_composite(s, (w - 111 - s.width // 2, y + 47 - s.height // 2 - 4))
+        im.alpha_composite(s, (bx + 59 - s.width // 2, y + 47 - s.height // 2 - 4))
     return im
 SCORE = scoreboard()
 
 def tbc_arrow():
-    t = text_img([('TO BE CONTINUED...', NAVY)], 58, stroke=0, shadow=False)
+    t = text_img([(T('TO BE CONTINUED...'), NAVY)], 58, stroke=0, shadow=False)
     w = t.width + 170; h = 130
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.polygon([(0, 18), (w - 70, 18), (w - 2, h // 2), (w - 70, h - 18), (0, h - 18)], fill=YEL, outline=NAVY)
@@ -279,7 +300,7 @@ def tbc_arrow():
 TBC = tbc_arrow()
 
 def rewind_icon():
-    t = text_img([('REWIND', WHITE)], 64)
+    t = text_img([(T('REWIND'), WHITE)], 64)
     im = Image.new('RGBA', (t.width + 170, 140), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for ox in (20, 80):
         d.polygon([(ox + 60, 25), (ox, 70), (ox + 60, 115)], fill=WHITE, outline=NAVY)
