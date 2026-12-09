@@ -92,7 +92,7 @@ def big(fr, t):
     for i, (s0, name, col) in enumerate(FRUITS):
         e = FRUITS[i + 1][0] if i + 1 < len(FRUITS) else 31.3
         if s0 <= t < e:
-            size = 150 if len(name) > 8 else 175
+            size = 118 if len(name) > 9 else (150 if len(name) > 7 else 175)
             R.word(fr, name, W / 2, 330, size, [col], s0, t, 0.04, alpha=1 - R.clamp((t - (e - 0.15)) / 0.15),
                    pulse=0.12 * math.exp(-max(0, t - s0) * 5))
     if 41.2 <= t < 42.6:
