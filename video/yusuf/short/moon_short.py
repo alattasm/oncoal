@@ -1,4 +1,4 @@
-"""Zoom Zoom Zoom moon Short (1080x1920): 9 AI scenes fitted to the traditional-melody song take, lyric captions
+"""Zoom Zoom Zoom moon Short (1080x1920): 9 AI scenes fitted to the energetic traditional-melody song (vidIQ music), lyric captions
 synced to word timings, big countdown numbers / BLAST OFF! / HELLO MOON!, space SFX.
 
 Usage: python3 moon_short.py WORKDIR [preview_t ...]
@@ -14,19 +14,19 @@ import render as R
 
 WD = sys.argv[1]; PREV = [float(a) for a in sys.argv[2:]]
 W, H, FPS, SR = 1080, 1920, 24, 44100
-DUR = 46.0
+DUR = 36.8
 # (scene, start, end) on the song timeline; each clip is time-stretched to fill its slot
-SLOTS = [(1, 0.0, 9.0), (2, 9.0, 15.2), (3, 15.2, 19.6), (4, 19.6, 25.0), (5, 25.0, 29.0),
-         (6, 29.0, 33.0), (7, 33.0, 37.0), (8, 37.0, 41.1), (9, 41.1, DUR)]
-LYR = [(0.0, "Zoom, zoom, zoom, we're going to the moon!"), (5.7, "Zoom, zoom, zoom, we'll be there very soon!"),
-       (9.9, 'If you want to take a trip,'), (12.7, 'climb aboard my rocket ship!'),
-       (15.2, "Zoom, zoom, zoom, we're going to the moon!"), (19.7, ''), (25.0, "We're going to the moon!"),
-       (27.5, "Zoom, zoom, zoom, we'll be there very soon!"), (31.7, 'If you want to take a trip,'),
-       (34.7, 'climb aboard my rocket ship!'), (37.0, "Zoom, zoom, zoom, we're going to the moon!"), (41.0, ''), (47.0, '')]
-COUNT = [(19.78, '5'), (20.42, '4'), (20.88, '3'), (21.14, '2'), (21.8, '1'), (21.95, 'BLAST OFF!'),
-         (22.48, '5'), (23.38, '4'), (23.94, '3'), (24.4, '2'), (24.75, '1'), (24.9, None)]
+SLOTS = [(1, 0.0, 7.3), (2, 7.3, 11.3), (3, 11.3, 15.0), (4, 15.0, 19.6), (5, 19.6, 22.4),
+         (6, 22.4, 25.4), (7, 25.4, 29.0), (8, 29.0, 32.9), (9, 32.9, DUR)]
+LYR = [(0.0, "Zoom, zoom, zoom, we're going to the moon!"), (4.0, "Zoom, zoom, zoom, we'll be there very soon!"),
+       (7.3, 'If you want to take a trip,'), (9.15, 'climb aboard my rocket ship!'),
+       (11.3, "Zoom, zoom, zoom, we're going to the moon!"), (15.0, ''),
+       (18.95, "Zoom, zoom, zoom, we're going to the moon!"), (22.45, "Zoom, zoom, zoom, we'll be there very soon!"),
+       (25.6, 'If you want to take a trip,'), (27.4, 'climb aboard my rocket ship!'),
+       (29.1, "Zoom, zoom, zoom, we're going to the moon!"), (33.0, ''), (40.0, '')]
+COUNT = [(15.1, '5'), (15.78, '4'), (16.5, '3'), (17.44, '2'), (17.94, '1'), (18.44, 'BLAST OFF!'), (19.9, None)]
 COLS = [(238, 48, 62), (255, 150, 30), (255, 208, 30), (58, 196, 78), (38, 140, 245), (160, 72, 222), (255, 110, 190)]
-ZOOMS = [0.0, 1.34, 1.74, 5.76, 6.66, 7.16, 15.28, 16.26, 16.8, 27.62, 28.52, 28.9, 37.12, 38.36, 38.8]
+ZOOMS = [0.0, 0.94, 1.42, 4.04, 4.72, 5.16, 11.38, 12.02, 12.48, 19.0, 19.38, 19.82, 22.52, 23.02, 23.5, 29.12, 30.58, 30.84]
 
 
 def build_video(out):
@@ -56,8 +56,8 @@ def build_audio(out):
         a = int(t * SR); b = min(n, a + len(y)); k = min((b - a) // 4, int(0.15 * SR))
         y = y.copy(); y[b - a - k:b - a] *= np.linspace(1, 0, k)
         mix[:, a:b] += g * peak * y[:b - a]
-    put('beep', 15.4, 0.18); put('launch', 21.85, 0.45); put('zoom', 25.1, 0.3); put('zoom', 29.1, 0.25)
-    put('twinkle', 33.1, 0.25); put('zoom', 37.1, 0.25); put('boing', 41.4, 0.3); put('boing', 42.3, 0.3); put('cheer', 42.9, 0.35)
+    put('beep', 11.4, 0.18); put('launch', 18.45, 0.45); put('zoom', 19.6, 0.3); put('zoom', 22.4, 0.25)
+    put('twinkle', 25.5, 0.25); put('zoom', 29.0, 0.25); put('boing', 33.4, 0.3); put('boing', 34.2, 0.3); put('cheer', 34.6, 0.35)
     fo = int(1.2 * SR); mix[:, -fo:] *= np.linspace(1, 0, fo)
     mix = mix / np.abs(mix).max() * 0.95
     sf.write(out, mix.T, SR)
@@ -84,12 +84,12 @@ def big(fr, t):
     cur = None
     for i, (s, txt) in enumerate(COUNT):
         if t >= s: cur = (i, s, txt)
-    if cur and cur[2] and t < 25.0:
+    if cur and cur[2] and t < 19.9:
         i, s, txt = cur
         e = COUNT[i + 1][0] if i + 1 < len(COUNT) else s + 0.5
         a = 1 - R.clamp((t - (e - 0.06)) / 0.06)
         if txt == 'BLAST OFF!':
-            R.word(fr, 'BLAST', W / 2, 760, 190, COLS, s, t, 0.04, alpha=a); R.word(fr, 'OFF!', W / 2, 960, 190, COLS[3:], s + 0.12, t, 0.04, alpha=a)
+            R.word(fr, 'BLAST', W / 2, 760, 190, COLS, s, t, 0.015, alpha=a); R.word(fr, 'OFF!', W / 2, 960, 190, COLS[3:], s + 0.05, t, 0.015, alpha=a)
         else:
             R.put(fr, R.glyph(txt, 380, COLS[int(txt) % len(COLS)]), W / 2, 860, a, R.back((t - s) / 0.18) * 1.0)
     # bouncing ZOOM! on each zoom
@@ -98,8 +98,8 @@ def big(fr, t):
             k = (t - z) / 0.5
             R.put(fr, R.plain('ZOOM!', 110, (255, 230, 70), (238, 48, 62), 12), W / 2 + 230 * math.sin(z * 7), 620 + 40 * math.cos(z * 5),
                   1 - R.clamp((k - 0.6) / 0.4), R.back(k / 0.5), -12 + 24 * ((z * 10) % 2 > 1))
-    if t >= 41.1:
-        R.word(fr, 'HELLO', W / 2, 1420, 170, COLS, 41.1, t, 0.05); R.word(fr, 'MOON!', W / 2, 1620, 170, COLS[2:], 41.5, t, 0.05)
+    if t >= 33.0:
+        R.word(fr, 'HELLO', W / 2, 1420, 170, COLS, 33.0, t, 0.05); R.word(fr, 'MOON!', W / 2, 1620, 170, COLS[2:], 33.3, t, 0.05)
 
 
 def frames(src):
