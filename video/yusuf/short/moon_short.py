@@ -38,7 +38,7 @@ def build_video(out):
         k = (b - a) / d
         parts += ['-i', src]
         labels.append(f'[{i}:v]setpts=PTS*{k:.4f},fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,'
-                      f'crop={W}:{H},trim=0:{b - a:.3f},setpts=PTS-STARTPTS[v{i}]')
+                      f'crop={W}:{H},setsar=1,format=yuv420p,trim=0:{b - a:.3f},setpts=PTS-STARTPTS[v{i}]')
     fc = ';'.join(labels) + ';' + ''.join(f'[v{i}]' for i in range(len(SLOTS))) + f'concat=n={len(SLOTS)}:v=1:a=0[v]'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error'] + parts + ['-filter_complex', fc, '-map', '[v]', '-c:v', 'libx264',
                                                                       '-crf', '16', '-preset', 'fast', '-pix_fmt', 'yuv420p', out], check=True)
@@ -96,10 +96,10 @@ def big(fr, t):
     for z in ZOOMS:
         if 0 <= t - z < 0.5:
             k = (t - z) / 0.5
-            R.put(fr, R.plain('ZOOM!', 110, (255, 230, 70), (238, 48, 62), 12), W / 2 + 230 * math.sin(z * 7), 330 + 40 * math.cos(z * 5),
+            R.put(fr, R.plain('ZOOM!', 110, (255, 230, 70), (238, 48, 62), 12), W / 2 + 230 * math.sin(z * 7), 620 + 40 * math.cos(z * 5),
                   1 - R.clamp((k - 0.6) / 0.4), R.back(k / 0.5), -12 + 24 * ((z * 10) % 2 > 1))
     if t >= 41.1:
-        R.word(fr, 'HELLO', W / 2, 300, 170, COLS, 41.1, t, 0.05); R.word(fr, 'MOON!', W / 2, 490, 170, COLS[2:], 41.5, t, 0.05)
+        R.word(fr, 'HELLO', W / 2, 1420, 170, COLS, 41.1, t, 0.05); R.word(fr, 'MOON!', W / 2, 1620, 170, COLS[2:], 41.5, t, 0.05)
 
 
 def frames(src):
