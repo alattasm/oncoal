@@ -85,7 +85,7 @@ def big(fr, t):
         if 0 <= t - z < 0.55:
             k = (t - z) / 0.55
             x = W / 2 + (-230, 0, 230)[i % 3]
-            R.put(fr, R.plain(txt, 120, col, (255, 255, 255), 12), x, 620 + 40 * math.cos(z * 5),
+            R.put(fr, R.plain(txt, 120, col, (255, 255, 255), 12), x, 1330 + 30 * math.cos(z * 5),
                   1 - R.clamp((k - 0.6) / 0.4), R.back(k / 0.45), (-10, 6, 12)[i % 3])
     if t >= 51.6:
         R.word(fr, 'HOORAY!', W / 2, 1500, 170, COLS, 51.6, t, 0.05)
