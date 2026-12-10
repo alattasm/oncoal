@@ -22,7 +22,7 @@ def verse(key,text,out):
         w=d.textlength(ln,font=f,direction='rtl')
         d.text(((W-w)/2+2,y+2),ln,font=f,fill=(0,0,0,255),direction='rtl')
         d.text(((W-w)/2,y),ln,font=f,fill=(255,224,150,255),direction='rtl'); y+=lh
-    s,a=key.split(':'); ref=f'{SUR[s]}، الآية {a}'
+    s,a=key.split(':'); ref=(f'{SUR[s]}، الآيات '+a.replace('-',' إلى ') if '-' in a else f'{SUR[s]}، الآية {a}')
     w=d.textlength(ref,font=fr,direction='rtl'); d.text(((W-w)/2,y+8),ref,font=fr,fill=(235,235,235,255),direction='rtl')
     im.save(out)
 for line in open(sys.argv[1],encoding='utf-8'):
