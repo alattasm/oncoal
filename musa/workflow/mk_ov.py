@@ -2,7 +2,7 @@ from PIL import Image, ImageDraw, ImageFont
 import sys
 N='/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf'
 R='/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf'
-SUR={'28':'سورة القصص','20':'سورة طه','26':'سورة الشعراء','10':'سورة يونس','79':'سورة النازعات'}
+SUR={'7':'سورة الأعراف','2':'سورة البقرة','18':'سورة الكهف','40':'سورة غافر','28':'سورة القصص','20':'سورة طه','26':'سورة الشعراء','10':'سورة يونس','79':'سورة النازعات'}
 def wrap(d,text,font,maxw):
     words=text.split(' '); lines=[]; cur=''
     for w in words:
