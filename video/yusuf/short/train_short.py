@@ -15,25 +15,25 @@ import render as R
 
 WD = sys.argv[1]; PREV = [float(a) for a in sys.argv[2:]]
 W, H, FPS, SR = 1080, 1920, 24, 44100
-DUR = 60.0
-CUT = None   # no break to splice in this take
+DUR = 52.3
+CUT = (37.08, 44.77)   # 16 beats of the long instrumental break, spliced out on the beat grid
 # (scene, source offset, source length or None for the rest, slot start, slot end)
 SLOTS = [(1, 0.0, None, 0.0, 5.5), (11, 0.0, None, 5.5, 11.8), (2, 0.0, None, 11.8, 17.8), (3, 0.0, None, 17.8, 23.2),
-         (4, 0.0, None, 23.2, 27.2), (5, 0.6, None, 27.2, 30.7), (6, 0.0, None, 30.7, 34.5), (12, 0.0, None, 34.5, 40.3),
-         (7, 0.0, None, 40.3, 45.8), (8, 0.0, None, 45.8, 49.86), (9, 0.0, None, 49.86, 55.0), (10, 0.0, None, 55.0, DUR)]
+         (4, 0.0, None, 23.2, 27.2), (5, 0.6, None, 27.2, 30.7), (6, 0.0, None, 30.7, 34.5), (7, 0.5, None, 34.5, 38.19),
+         (8, 0.0, None, 38.19, 42.17), (9, 0.0, None, 42.17, 47.31), (1, 0.5, None, 47.31, DUR)]
 LYR = [(0.0, 'Choo choo! Baby Yuyu! All aboard!'), (3.4, ''), (9.86, 'All aboard!'),
        (11.8, 'Choo choo, choo choo, here comes my train!'), (15.22, "Who's at the station? Say their name!"),
        (19.1, 'Cow, cow, moo, moo, moo!'), (23.24, 'Lion, lion, roar, roar, roar!'), (27.22, 'Duck, duck, quack, quack, quack!'),
-       (30.78, 'Cat, cat, meow, meow, meow!'), (34.6, ''), (45.88, 'Choo choo, choo choo, one, two, three!'),
-       (49.86, 'Animal party, hip hip hooray!'), (53.7, 'Bye bye, train! See you another day!'), (58.4, ''), (90.0, '')]
+       (30.78, 'Cat, cat, meow, meow, meow!'), (34.6, ''), (38.19, 'Choo choo, choo choo, one, two, three!'),
+       (42.17, 'Animal party, hip hip hooray!'), (46.01, 'Bye bye, train! See you another day!'), (50.7, ''), (90.0, '')]
 RED, YEL, BLU, ORG, GRN, PUR = (238, 48, 62), (255, 205, 30), (38, 140, 245), (255, 140, 30), (58, 196, 78), (160, 72, 222)
 BRN = (150, 95, 50)
 FRUITS = [(19.1, 23.2, 'COW', BRN), (23.24, 27.2, 'LION', ORG), (27.22, 30.7, 'DUCK', YEL), (30.78, 34.5, 'CAT', ORG)]
 WORDS = [(11.8, 'CHOO!', RED), (12.68, 'CHOO!', RED), (20.5, 'MOO!', BRN), (20.9, 'MOO!', BRN), (21.2, 'MOO!', BRN),
          (24.4, 'ROAR!', ORG), (24.74, 'ROAR!', ORG), (25.28, 'ROAR!', ORG), (28.14, 'QUACK!', YEL), (28.6, 'QUACK!', YEL),
          (28.9, 'QUACK!', YEL), (31.96, 'MEOW!', ORG), (32.88, 'MEOW!', ORG), (33.54, 'MEOW!', ORG),
-         (36.0, 'CHOO!', RED), (37.5, 'CHOO!', BLU), (41.5, 'CHOO!', GRN), (43.0, 'CHOO!', PUR),
-         (45.88, 'CHOO!', RED), (46.72, 'CHOO!', RED), (48.1, '1', RED), (48.74, '2', YEL), (49.08, '3', GRN), (57.2, 'YAY!', PUR)]
+         (35.4, 'CHOO!', RED), (36.6, 'CHOO!', BLU), (38.19, 'CHOO!', RED), (39.03, 'CHOO!', RED),
+         (40.41, '1', RED), (41.05, '2', YEL), (41.39, '3', GRN), (49.5, 'YAY!', PUR)]
 COLS = [(238, 48, 62), (255, 150, 30), (255, 208, 30), (58, 196, 78), (38, 140, 245), (160, 72, 222), (255, 110, 190)]
 
 
@@ -57,6 +57,10 @@ def build_video(out):
 def build_audio(out):
     n = int(DUR * SR)
     song, _ = librosa.load(os.path.join(WD, 'song.mp3'), sr=SR, mono=False)
+    a0, b0, xf = int(CUT[0] * SR), int(CUT[1] * SR), int(0.04 * SR)
+    head, tail = song[:, :a0 + xf].copy(), song[:, b0:].copy()
+    head[:, -xf:] = head[:, -xf:] * np.linspace(1, 0, xf) + tail[:, :xf] * np.linspace(0, 1, xf)
+    song = np.concatenate([head, tail[:, xf:]], axis=1)
     mix = np.zeros((2, n)); mix[:, :min(n, song.shape[1])] = song[:, :n]
     peak = np.abs(mix).max()
 
@@ -66,7 +70,7 @@ def build_audio(out):
         a = int(t * SR); b = min(n, a + len(y)); k = min((b - a) // 4, int(0.15 * SR))
         y = y.copy(); y[b - a - k:b - a] *= np.linspace(1, 0, k)
         mix[:, a:b] += g * peak * y[:b - a]
-    put('sparkle', 17.8, 0.3); put('sparkle', 34.5, 0.25); put('cheer', 52.6, 0.35); put('cheer', 56.8, 0.3)
+    put('sparkle', 17.8, 0.3); put('sparkle', 34.5, 0.25); put('cheer', 44.9, 0.35); put('cheer', 49.1, 0.3)
     fo = int(1.8 * SR); mix[:, -fo:] *= np.linspace(1, 0, fo)
     mix = mix / np.abs(mix).max() * 0.95
     sf.write(out, mix.T, SR)
@@ -100,10 +104,10 @@ def big(fr, t):
             size = 118 if len(name) > 9 else (150 if len(name) > 7 else 175)
             R.word(fr, name, W / 2, 330, size, [col], s0, t, 0.04, alpha=1 - R.clamp((t - (e - 0.15)) / 0.15),
                    pulse=0.12 * math.exp(-max(0, t - s0) * 5))
-    if 53.7 <= t < 56.8:
-        R.word(fr, 'BYE BYE!', W / 2, 1400, 160, COLS, 53.7, t, 0.05, alpha=1 - R.clamp((t - 56.5) / 0.3))
-    if 52.82 <= t < 53.7:
-        R.word(fr, 'HOORAY!', W / 2, 1450, 170, COLS, 52.82, t, 0.05, alpha=1 - R.clamp((t - 53.5) / 0.2))
+    if 46.01 <= t < 49.1:
+        R.word(fr, 'BYE BYE!', W / 2, 1400, 160, COLS, 46.01, t, 0.05, alpha=1 - R.clamp((t - 48.8) / 0.3))
+    if 45.13 <= t < 46.01:
+        R.word(fr, 'HOORAY!', W / 2, 1450, 170, COLS, 45.13, t, 0.05, alpha=1 - R.clamp((t - 45.8) / 0.2))
 
 
 def frames(src):
