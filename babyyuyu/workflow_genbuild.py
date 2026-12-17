@@ -6,14 +6,17 @@ subprocess.run(['curl','-fsSL','-o',D+'vo.mp3',cfg['vo']],check=True)
 def L(f): return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]))
 segs=[];vo=[];t=0.0;n=len(files)
 for i,f in enumerate(files):
-    tr=None
-    if isinstance(f,list): f,tr=f[0],f[1]
+    tr=None; ss=0
+    if isinstance(f,list):
+        tr=f[1]
+        if len(f)>2: ss=f[2]
+        f=f[0]
     cl=L(D+f) if tr is None else tr
     tgt=max(min(cl,durs[i]+1.0), durs[i]+0.35) if i<n-1 else max(cl,durs[i]+1.2)
     sp=min(tgt/cl,1.35)
     out=f'{D}seg{i+1}.mp4'
     vf=f'setpts={sp:.4f}*PTS,fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,tpad=stop_mode=clone:stop_duration=4,trim=0:{tgt:.3f},setsar=1'
-    subprocess.run(['ffmpeg','-v','error','-y']+([] if tr is None else ['-t',str(tr)])+['-i',D+f,'-vf',vf,'-an','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',out],check=True)
+    subprocess.run(['ffmpeg','-v','error','-y']+['-ss',str(ss)]+([] if tr is None else ['-t',str(tr)])+['-i',D+f,'-vf',vf,'-an','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',out],check=True)
     segs.append(out); vo.append((t+0.15,starts[i],durs[i])); t+=tgt
 open(D+'list.txt','w').write(''.join(f"file '{s}'\n" for s in segs))
 subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',D+'list.txt','-c','copy',D+'v.mp4'],check=True)
