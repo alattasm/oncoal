@@ -49,19 +49,26 @@ rainbow(t2,500,118)
 bg.convert('RGB').save(d+'/bg.png')
 # ---- karaoke ASS
 L=json.load(open(d+'/lyr.json'))
-words=[w for s in L for w in s]
-for w in words:
-    w[2]=re.sub(r'(?i)yoo','YuYu',w[2]).replace('YuYu-YuYu','YuYu').replace('YuYu -YuYu','YuYu')
-# merge "Baby Yoo -Yoo"
-m=[]
-for w in words:
-    if w[2].startswith('-') and m: m[-1][2]=(m[-1][2]+w[2].lstrip('-').lower()) if 'YuYu' not in m[-1][2] else m[-1][2].rstrip(',!')+w[2][len(w[2].rstrip(',!?.')):]; m[-1][1]=w[1]
-    else: m.append(list(w))
-lines=[];cur=[]
-for w in m:
-    cur.append(w)
-    if re.search(r'[!?.,]$',w[2]) and len(cur)>=3 or len(cur)>=6: lines.append(cur);cur=[]
-if cur: lines.append(cur)
+def fixw(seg):
+    for w in seg:
+        w[2]=re.sub(r'(?i)yoo','YuYu',w[2])
+    m=[]
+    for w in seg:
+        if w[2].startswith('-') and m:
+            if 'YuYu' in m[-1][2]: m[-1][2]=m[-1][2].rstrip(',!?.')+w[2][len(w[2].rstrip(',!?.')):]
+            else: m[-1][2]=m[-1][2]+w[2].lstrip('-').lower()
+            m[-1][1]=w[1]
+        else: m.append(list(w))
+    return m
+lines=[]
+for seg in L:
+    seg=fixw(seg); cur=[]
+    for j,w in enumerate(seg):
+        cur.append(w)
+        rest=len(seg)-j-1
+        if (re.search(r'[!?.,]$',w[2]) and len(cur)>=3 and rest>=2) or len(cur)>=6 and rest>=2:
+            lines.append(cur);cur=[]
+    if cur: lines.append(cur)
 def ts(t):
     t=max(t,0); h=int(t//3600); mi=int(t%3600//60); s=t%60
     return f'{h}:{mi:02d}:{s:05.2f}'
