@@ -56,7 +56,7 @@ def fixw(seg):
     for w in seg:
         if w[2].startswith('-') and m:
             if 'YuYu' in m[-1][2]: m[-1][2]=m[-1][2].rstrip(',!?.')+w[2][len(w[2].rstrip(',!?.')):]
-            else: m[-1][2]=m[-1][2]+w[2].lstrip('-').lower()
+            else: m[-1][2]=m[-1][2]+'-'+w[2].lstrip('-').lower()
             m[-1][1]=w[1]
         else: m.append(list(w))
     return m
@@ -87,6 +87,9 @@ for i,ln in enumerate(lines):
     if i+1<len(lines):
         nx=' '.join(w[2] for w in lines[i+1])
         ass.append(f'Dialogue: 0,{ts(st)},{ts(en)},N,,0,0,0,,{{\\pos(540,1660)\\alpha&H70&\\fad(120,120)}}{nx}')
+if not lines:
+    ass.append('Dialogue: 1,0:00:00.00,9:00:00.00,K,,0,0,0,,{\\pos(540,1520)}Dance along!')
+    ass.append('Dialogue: 1,0:00:00.00,9:00:00.00,N,,0,0,0,,{\\pos(540,1660)}Sing with Baby YuYu')
 open(d+'/k.ass','w').write('\n'.join(ass)+'\n')
 # ---- compose
 vf=(f"[1:v]scale={VW}:{VH}:flags=lanczos,format=yuva420p,geq=lum='p(X,Y)':a='if(gt(abs(X-{VW}/2),{VW}/2-28)*gt(abs(Y-{VH}/2),{VH}/2-28),if(lte(hypot(abs(X-{VW}/2)-({VW}/2-28),abs(Y-{VH}/2)-({VH}/2-28)),28),255,0),255)'[v];"
