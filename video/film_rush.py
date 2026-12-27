@@ -56,7 +56,7 @@ def render(preview=None):
     out = None
     if not preview:
         out = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-                                '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p',
+                                '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p',
                                 '-movflags', '+faststart', 'oncoal_film_rush_nomusic.mp4'], stdin=subprocess.PIPE)
     last = None
     for t in (preview or [j / FPS for j in range(int(total * FPS))]):
