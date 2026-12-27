@@ -10,11 +10,11 @@ from reel_mandi import W, H, FPS, GOLD, CREAM, ar, en, ease, put, read_shot, fra
 
 D = 'assets/footage/film'
 SCENES = [f'{D}/s{i}.mp4' for i in range(1, 9)]
-TALK = {0: 'سمعتوا عن مطعم أون كول؟', 1: 'إيه سامعين فيه!', 2: 'يلا يا شباب!'}   # subtitles of the spoken lines
-LABEL = {4: [('ar', 'حتى في كندا...', 104, CREAM)],
-         5: [('ar', 'الكل سمع!', 110, CREAM)],
-         6: [('ar', 'من كل مكان', 110, CREAM)],
-         7: [('ar', 'مطعم On Coal', 104, CREAM), ('en', 'LAMB MANDI', 54, GOLD)]}
+TALK = {0: 'Have you heard of On Coal?', 1: 'Yeah, we heard about it!', 2: "Let's go, guys!"}   # subtitles of the spoken lines
+LABEL = {4: [('en', 'EVEN IN CANADA...', 84, CREAM)],
+         5: [('en', 'EVERYONE HEARD!', 84, CREAM)],
+         6: [('en', 'FROM EVERYWHERE', 84, CREAM)],
+         7: [('en', 'ON COAL', 104, CREAM), ('en', 'LAMB MANDI', 54, GOLD)]}
 OUTRO = 4.5
 
 
@@ -23,7 +23,7 @@ def render(preview=None):
     for p in SCENES:
         a = read_shot(p, 0, 99, 1.0); shots.append(a); st.append(t0); t0 += len(a) / FPS
     st.append(t0); total = t0 + OUTRO
-    subs = {i: ar(s, 76) for i, s in TALK.items()}
+    subs = {i: en(s, 64, CREAM) for i, s in TALK.items()}
     labels = {i: [ar(s, z, c) if k == 'ar' else en(s, z, c) for k, s, z, c in v] for i, v in LABEL.items()}
     sub_box = lambda im: Image.new('RGBA', (im.width - 40, im.height - 50), (0, 0, 0, 150))
 
@@ -50,7 +50,7 @@ def render(preview=None):
                 for j, im in enumerate(labels[i]): put(fr, im, W / 2, 230 + 115 * j, min(ki, ko), dy=40 * (1 - ki))
         else:
             if last is None: last = frame_from(shots[-1][-1], 0, 1.04, 0.5, 0.5)
-            fr = outro(last.copy(), t - st[-1])
+            fr = outro(last.copy(), t - st[-1], english=True)
             if t - st[-1] < 0.3: fr = Image.blend(last, fr, (t - st[-1]) / 0.3)
         fr = fr.convert('RGB')
         if out: out.stdin.write(fr.tobytes())

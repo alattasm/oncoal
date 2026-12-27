@@ -88,15 +88,15 @@ def build_captions(starts):
     ]
 
 
-def outro(bg, t):
+def outro(bg, t, english=False):
     f = bg.filter(ImageFilter.GaussianBlur(28))
     f = ImageEnhance.Brightness(f).enhance(0.35)
     logo = Image.open('assets/logo_ig.jpg').convert('RGBA').resize((520, 520), Image.LANCZOS)
     m = Image.new('L', logo.size, 0); ImageDraw.Draw(m).ellipse((4, 4, 516, 516), fill=255); logo.putalpha(m)
     k = ease(t / 0.6)
     put(f, logo, W / 2, 640, k, dy=40 * (1 - k))
-    lines = [(ar('مطعم On Coal يرحب بزبائنه الكرام', 62), 990, 0.3),
-             (ar('زيارتكم شرف لنا', 84, GOLD), 1100, 0.6),
+    lines = [(en('ON COAL WELCOMES YOU', 60, CREAM), 990, 0.3) if english else (ar('مطعم On Coal يرحب بزبائنه الكرام', 62), 990, 0.3),
+             (en('AUTHENTIC LAMB MANDI', 70, GOLD), 1100, 0.6) if english else (ar('زيارتكم شرف لنا', 84, GOLD), 1100, 0.6),
              (en('464 ALBERT ST, WATERLOO', 46, CREAM), 1230, 0.9),
              (en('DINE-IN  ·  PICK-UP  ·  DELIVERY', 36, GOLD), 1310, 1.1),
              (en('(548) 288-5555', 46, ORANGE), 1400, 1.3)]
