@@ -15,12 +15,12 @@ MUSIC = 'music_action_vidiq.mp3'
 OUTRO = 4.5
 # (source, start/seconds, end, zoom from, zoom to, focus x, focus y, caption lines)
 SHOTS = [(CLIP, 0.0, 3.5, 1.00, 1.08, .5, .5, [('NEW AT ON COAL', 58, GOLD), ('LAMB KABSA', 112, CREAM)]),
-         (f'{K}/photo1.jpg', 0, 3.0, 1.02, 1.14, .5, .45, [('SLOW-COOKED LAMB', 84, CREAM)]),
+         (f'{K}/photo1_clean.jpg', 0, 3.0, 1.10, 1.22, .5, .45, [('SLOW-COOKED LAMB', 84, CREAM)]),
          (CLIP, 8.0, 11.0, 1.00, 1.10, .5, .5, None),
-         (f'{K}/photo3.jpg', 0, 3.0, 1.12, 1.02, .5, .5, [('ON SPICED KABSA RICE', 76, CREAM)]),
+         (f'{K}/photo3_clean.jpg', 0, 3.0, 1.30, 1.18, .44, .55, [('ON SPICED KABSA RICE', 76, CREAM)]),
          (CLIP, 12.0, 15.0, 1.00, 1.06, .5, .5, [('FALL-OFF-THE-BONE', 80, CREAM), ('TENDER', 64, GOLD)]),
-         (f'{K}/photo2.jpg', 0, 2.5, 1.02, 1.12, .45, .55, None),
-         (CLIP, 20.0, 22.9, 1.00, 1.06, .5, .5, [('FOR FAMILY & GATHERINGS', 66, CREAM)])]
+         (f'{K}/photo2_clean.jpg', 0, 2.5, 1.12, 1.22, .40, .52, None),
+         (CLIP, 20.0, 22.9, 1.12, 1.18, .5, .42, [('FOR FAMILY & GATHERINGS', 66, CREAM)])]
 
 
 def load(i):
@@ -40,12 +40,15 @@ def render(preview=None):
     g = Image.linear_gradient('L').resize((W, 640)).transpose(Image.FLIP_TOP_BOTTOM).point(lambda v: int(v * 0.7))
     shade = Image.new('RGBA', (W, 640), (0, 0, 0, 0)); shade.putalpha(g)
     cache = {}
+    # soft vignette: darkens the counter / edges around the trays so the eye stays on the food
+    yy, xx = np.mgrid[0:H, 0:W]; d = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H * 0.48) / (H * 0.6)) ** 2)
+    VIG = Image.new('RGBA', (W, H), (0, 0, 0, 0)); VIG.putalpha(Image.fromarray((np.clip((d - 0.55) / 0.5, 0, 1) ** 1.6 * 200).astype(np.uint8)))
 
     def frame(i, k):
         if i not in cache: cache.clear(); cache[i] = load(i)
         arr = cache[i]; k = min(k, len(arr) - 1); u = k / max(len(arr) - 1, 1)
         _, _, _, z0, z1, fx, fy, _ = SHOTS[i]
-        return frame_from(arr[k], 0, z0 + (z1 - z0) * u, fx, fy)
+        fr = frame_from(arr[k], 0, z0 + (z1 - z0) * u, fx, fy); fr.alpha_composite(VIG); return fr
 
     out = None
     if not preview:

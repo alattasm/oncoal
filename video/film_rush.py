@@ -23,7 +23,7 @@ SEQ = [('s1', 'Have you heard of On Coal?', None),
        ('c7', 'The groceries can wait!', None),
        ('s6', None, [('en', 'EVERYONE HEARD!', 84, CREAM)]),
        ('s7', None, [('en', 'FROM EVERYWHERE', 84, CREAM)]),
-       ('s8', None, [('en', 'ON COAL', 104, CREAM), ('en', 'MANDI · KABSA · MADGHOUT', 50, GOLD)])]
+       ('s8_eat', None, [('en', 'ON COAL', 104, CREAM), ('en', 'MANDI · KABSA · MADGHOUT', 50, GOLD)])]
 SCENES = [f'{D}/{c}.mp4' for c, _, _ in SEQ]
 TALK = {i: s for i, (_, s, _) in enumerate(SEQ) if s}
 LABEL = {i: l for i, (_, _, l) in enumerate(SEQ) if l}
